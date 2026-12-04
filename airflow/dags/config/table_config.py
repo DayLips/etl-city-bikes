@@ -22,20 +22,21 @@ TABLE_CONFIG = [
         "stations": {
             "table_name": "a_dengub_stations",
             "table_ddl": """
-                CREATE TABLE IF NOT EXISTX a_dengub_stations (
+                CREATE TABLE IF NOT EXISTS a_dengub_stations (
                     id SERIAL PRIMARY KEY,
-                    networks_id VARCHAR(255),
+                    networks_id VARCHAR(255) REFERENCES a_dengub_networks(id),
                     name VARCHAR(255),
                     latitude NUMERIC(9, 6),
                     longitude NUMERIC(9, 6),
                     bikes INT,
                     free INT,
-                    station_timestamp DATETIME,
+                    station_timestamp TIMESTAMP,
                     uid INT,
                     normal_bikes INT,
                     ebikes INT,
                     slots INT,
-                    online BOOLEAN
+                    online BOOLEAN,
+                    UNIQUE (networks_id, name)
                 )
             """
         }
