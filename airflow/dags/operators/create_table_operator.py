@@ -1,7 +1,6 @@
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 from airflow.models import BaseOperator
 from airflow.exceptions import AirflowException
-import psycopg2 as pg
 
 class CreateTableOperator(BaseOperator):
     template_fields = ('table_ddl',)
