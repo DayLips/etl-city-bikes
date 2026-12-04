@@ -2,13 +2,10 @@ from typing import List, Optional
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 from airflow.models import BaseOperator
 from airflow.exceptions import AirflowException
-import psycopg2 as pg
 import json
 import os
 
 class LoadTableOperator(BaseOperator):
-    template_fields = ('table_dml',)
-
     def __init__(self, table_name: str, file_path: str, columns: List[str], conflict_target: List[str], parser_type: str, conn_id: str = 'postgres_citybikes', *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.table_name = table_name
@@ -76,22 +73,17 @@ class LoadTableOperator(BaseOperator):
             hook = PostgresHook(postgres_conn_id = self.conn_id)
             self.log.info(f"Inserting {len(data)} rows")
 
+            columns_str = ", ".join(self.columns)
+            row_placeholder = "(" + ", ".join(["%s"] * len(self.columns)) + ")"
+            all_placeholders = ", ".join([row_placeholder] * len(data))
+            query = f"INSERT INTO {self.table_name} ({columns_str}) VALUES {all_placeholders}"
+
             if self.conflict_target:
-                hook.upsert_rows(
-                    table=self.table_name,
-                    rows=data,
-                    target_fields=self.columns,
-                    conflict_fields=self.conflict_target,
-                    on_conflict_update=False,
-                    commit_every=1000
-                )
-            else:
-                hook.insert_rows(
-                    table=self.table_name,
-                    rows=data,
-                    target_fields=self.columns,
-                    commit_every=1000
-                )
+                conflict_columns = ", ".join(self.conflict_target)
+                query += f" ON CONFLICT ({conflict_columns}) DO NOTHING"
+
+            flat_data = [item for row in data for item in row]
+            hook.run(sql=query, parameters=flat_data)
 
             self.log.info(f"Successfully loaded {len(data)} rows into {self.table_name}")  
         except Exception as e:
