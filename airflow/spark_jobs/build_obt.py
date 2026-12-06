@@ -1,14 +1,15 @@
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as f
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, BooleanType, ArrayType
+import os
 
 def main():
     spark = SparkSession.builder.appName("CityBikes_OBT").getOrCreate()
 
-    PG_URL = "jdbc:postgresql://host.docker.internal:5432/citybikes"
+    PG_URL = os.getenv("PG_URL")
     PG_PROPS = {
-        "user": "postgres",
-        "password": 1234,
+        "user": os.getenv("PG_USER"),
+        "password": os.getenv("PG_PASSWORD"),
         "driver": "org.postgresql.Driver"
     }
 
