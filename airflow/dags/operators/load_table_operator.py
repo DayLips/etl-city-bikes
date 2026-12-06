@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 from airflow.models import BaseOperator
 from airflow.exceptions import AirflowException
