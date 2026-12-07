@@ -20,7 +20,8 @@ with DAG(
     description='DAG automated data tables creation and data loading',
     schedule='@daily',
     max_active_runs=1,
-    max_active_tasks=1
+    max_active_tasks=4,
+    catchup=False
 ) as dag:
     start_dag = EmptyOperator(task_id='start_dag')
     end_dag = EmptyOperator(task_id='end_dag')

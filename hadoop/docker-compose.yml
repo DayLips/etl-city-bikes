@@ -124,42 +124,42 @@ services:
         ipv4_address: 172.20.20.14
 
   spark-master:
-    image: bde2020/spark-master:3.0.0-hadoop3.2
+    image: apache/spark:3.5.1
     container_name: spark-master
-    volumes:
-      - ./jars:/spark/jars
     hostname: spark-master
+    user: root
     depends_on:
       - namenode
       - datanode-1
       - datanode-2
       - datanode-3
     ports:
-      - "8080:8080"
+      - "8082:8080"
       - "7077:7077"
     environment:
-      - INIT_DAEMON_STEP=setup_spark
+      - SPARK_NO_DAEMONIZE=true
       - CORE_CONF_fs_defaultFS=hdfs://namenode:9000
+    command: /opt/spark/sbin/start-master.sh
     networks:
       net:
         ipv4_address: 172.20.20.15
 
   spark-worker:
-    image: bde2020/spark-worker:3.0.0-hadoop3.2
+    image: apache/spark:3.5.1
     container_name: spark-worker
     hostname: spark-worker
+    user: root
     depends_on:
       - spark-master
     ports:
       - "8081:8081"
     environment:
-      - "SPARK_MASTER=spark://spark-master:7077"
+      - SPARK_NO_DAEMONIZE=true
       - CORE_CONF_fs_defaultFS=hdfs://namenode:9000
+    command: /opt/spark/sbin/start-worker.sh spark://spark-master:7077
     networks:
       net:
         ipv4_address: 172.20.20.16
-    volumes:
-      - ./jars:/spark/jars
 
 networks:
   net:
