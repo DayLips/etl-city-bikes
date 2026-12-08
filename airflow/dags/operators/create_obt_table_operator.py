@@ -26,9 +26,13 @@ class CreateOBTTableOperator(BaseOperator):
             )
 
             client.command(self.table_ddl)
+
+            self.log.info(f"Truncating table {self.table_name} before loading new data...")
+            client.command(f"TRUNCATE TABLE IF EXISTS {self.table_name}")
+
             client.close()
 
-            self.log.info(f"Table {self.table_name} created succesfully")
+            self.log.info(f"Table {self.table_name} is ready and empty for new data")
         except Exception as e:
             self.log.error(f"Failed to create table {self.table_name}: {str(e)}")
             raise AirflowException(f"Table creation failed: {str(e)}")
