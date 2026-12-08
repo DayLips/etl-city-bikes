@@ -44,6 +44,7 @@ docker-compose up -d
 4. Metabase: http://localhost:3000
 ---
 ## Обзор дагов
+Первым запускается load_first_data_processing_dag, после того как он отработает, при помощи триггера запускается build_obt_to_hdfs_processing_dag. После того как отработает второй даг, при помощи триггера запускается последний даг hdfs_to_clickhouse_processing_dag. Как последний даг отработает, то весь процесс будет пройден. От складирования данных в PostgreSQL - до отображения дашбордта в Metabase.
 1. load_first_data_processing_dag — загружает JSON-файлы в PostgreSQL
 2. build_obt_to_hdfs_processing_dag — собирает витрину данных и сохраняет её в HDFS
 3. hdfs_to_clickhouse_processing_dag — переносит готовую витрину из HDFS в ClickHouse
