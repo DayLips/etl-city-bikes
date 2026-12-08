@@ -47,6 +47,7 @@ docker-compose up -d
 1. load_first_data_processing_dag — загружает JSON-файлы в PostgreSQL
 2. build_obt_to_hdfs_processing_dag — собирает витрину данных и сохраняет её в HDFS
 3. hdfs_to_clickhouse_processing_dag — переносит готовую витрину из HDFS в ClickHouse
+---
 ## 🏗 Архитектура решения
 ```mermaid
 graph TD
