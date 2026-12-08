@@ -1,6 +1,7 @@
 from airflow import DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.apache.spark.operators.spark_submit import SparkSubmitOperator
+from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 from airflow.hooks.base import BaseHook
 from datetime import datetime
 
@@ -41,4 +42,12 @@ with DAG(
         }
     )
 
-    start_dag >> build_obt_dag >> end_dag
+    trigger_hdfs_to_clickhouse = TriggerDagRunOperator(
+        task_id='trigger_hdfs_to_clickhouse_dag',
+        trigger_dag_id='hdfs_to_clickhouse_processing_dag',
+        wait_for_completion=True,
+        poke_interval=30,
+        reset_dag_run=True
+    )
+
+    start_dag >> build_obt_dag >> end_dag >> trigger_hdfs_to_clickhouse

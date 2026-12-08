@@ -4,6 +4,7 @@ from config.table_config import TABLE_CONFIG
 
 from airflow import DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
+from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 from datetime import datetime
 
 DEFAULT_ARGS = {
@@ -60,5 +61,14 @@ with DAG(
         conn_id='postgres_citybikes'
     )
 
+    trigger_build_obt = TriggerDagRunOperator(
+        task_id='trigger_build_obt',
+        trigger_dag_id='build_obt_to_hdfs_processing_dag',
+        wait_for_completion=True,
+        poke_interval=30,
+        reset_dag_run=True
+    )
+    
     start_dag >> create_table_a_dengub_networks >> load_networks >> end_dag
     start_dag >> create_table_a_dengub_stations >> load_stations >> end_dag
+    end_dag >> trigger_build_obt
